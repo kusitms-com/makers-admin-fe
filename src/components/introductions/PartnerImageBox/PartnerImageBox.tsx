@@ -23,7 +23,7 @@ export function PartnerImageBox({
 }: PartnerImageBoxProps) {
   const { inputId, inputProps, openFilePicker } = useImageFileInput({
     onFileChange,
-    accept: 'image/png,image/jpeg',
+    accept: 'image/png,image/jpeg,image/webp',
   })
 
   return (
