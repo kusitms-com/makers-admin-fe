@@ -1,3 +1,4 @@
+import { compressFormDataImages } from '@lib/image'
 import { apiRequest, apiRequestVoid } from '../client'
 import type {
   MeetupProjectListResponse,
@@ -55,11 +56,11 @@ function buildMeetupFormData(request: MeetupProjectCreateRequest): FormData {
 
 // MeetupRequest.logoFile/posterFile은 백엔드가 null 체크 없이 바로 업로드하므로(AdminService#saveMeetup)
 // 둘 다 필수다. 자세한 내용은 .claude/references/api/admin-projects.md 참고.
-export function createMeetupProject(request: MeetupProjectCreateRequest): Promise<void> {
+export async function createMeetupProject(request: MeetupProjectCreateRequest): Promise<void> {
   return apiRequestVoid({
     method: 'POST',
     path: '/admin/projects/meetup',
-    body: buildMeetupFormData(request),
+    body: await compressFormDataImages(buildMeetupFormData(request)),
   })
 }
 
@@ -93,11 +94,11 @@ function buildMeetupUpdateFormData(request: MeetupProjectUpdateRequest): FormDat
   return formData
 }
 
-export function updateMeetupProject(request: MeetupProjectUpdateRequest): Promise<void> {
+export async function updateMeetupProject(request: MeetupProjectUpdateRequest): Promise<void> {
   return apiRequestVoid({
     method: 'PUT',
     path: '/admin/projects/meetup',
-    body: buildMeetupUpdateFormData(request),
+    body: await compressFormDataImages(buildMeetupUpdateFormData(request)),
   })
 }
 
@@ -130,19 +131,23 @@ function buildCorporateFormData(
   return formData
 }
 
-export function createCorporateProject(request: CorporateProjectCreateRequest): Promise<void> {
+export async function createCorporateProject(
+  request: CorporateProjectCreateRequest,
+): Promise<void> {
   return apiRequestVoid({
     method: 'POST',
     path: '/admin/projects/corporate',
-    body: buildCorporateFormData(request),
+    body: await compressFormDataImages(buildCorporateFormData(request)),
   })
 }
 
-export function updateCorporateProject(request: CorporateProjectUpdateRequest): Promise<void> {
+export async function updateCorporateProject(
+  request: CorporateProjectUpdateRequest,
+): Promise<void> {
   return apiRequestVoid({
     method: 'PUT',
     path: '/admin/projects/corporate',
-    body: buildCorporateFormData(request),
+    body: await compressFormDataImages(buildCorporateFormData(request)),
   })
 }
 
