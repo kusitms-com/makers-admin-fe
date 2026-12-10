@@ -111,7 +111,9 @@ partnerLogos[1].imageFile=@newlogo.png
 
 ## 이미지 포맷
 
-PNG/JPG만 허용됩니다(SVG는 깨짐). 프론트 업로드 input에 `accept="image/png,image/jpeg"`를 적용합니다.
+PNG/JPG/webp를 받습니다(SVG는 깨짐). 프론트 업로드 input에 `accept="image/png,image/jpeg,image/webp"`를 적용합니다. 백엔드는 확장자를 검증하지 않으며, 백엔드 테스트에서도 webp 업로드가 성공합니다(2026-12-09, 이슈 #64).
+
+홈페이지가 S3 이미지를 최적화 없이 원본 그대로 보여주므로, 업로드 직전에 `src/lib/image.ts`의 `compressFormDataImages()`가 FormData의 이미지 파일을 webp로 바꿉니다(긴 변 2560px 이하로 축소, PNG 0.92·그 외 0.82). SVG·GIF·애니메이션 webp, 2560px 이하 webp, 변환 실패나 결과가 더 큰 경우는 원본을 그대로 보냅니다. 프로젝트·블로그 후기 업로드도 같은 함수를 씁니다.
 
 ## 구현 메모
 

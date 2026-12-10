@@ -1,3 +1,4 @@
+import { compressFormDataImages } from '@lib/image'
 import { apiRequest, apiRequestVoid } from '../client'
 import type { AdminIntroResponse, IntroUpdateRequest } from './types'
 
@@ -63,10 +64,10 @@ function buildIntroFormData(request: IntroUpdateRequest): FormData {
   return formData
 }
 
-export function updateIntroduction(request: IntroUpdateRequest): Promise<void> {
+export async function updateIntroduction(request: IntroUpdateRequest): Promise<void> {
   return apiRequestVoid({
     method: 'PUT',
     path: '/admin/introductions',
-    body: buildIntroFormData(request),
+    body: await compressFormDataImages(buildIntroFormData(request)),
   })
 }

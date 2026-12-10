@@ -37,7 +37,7 @@ interface PartImageFieldProps {
 function PartImageField({ label, imageUrl, onFileChange, onDelete }: PartImageFieldProps) {
   const { inputProps, openFilePicker } = useImageFileInput({
     onFileChange,
-    accept: 'image/png,image/jpeg',
+    accept: 'image/png,image/jpeg,image/webp',
   })
 
   return (

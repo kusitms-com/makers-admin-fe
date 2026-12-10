@@ -51,11 +51,11 @@ export function IntroductionCard({
   const isActive = variant === 'active'
   const { inputProps, openFilePicker } = useImageFileInput({
     onFileChange: onThumbnailChange,
-    accept: 'image/png,image/jpeg',
+    accept: 'image/png,image/jpeg,image/webp',
   })
   const { inputProps: inputProps2, openFilePicker: openFilePicker2 } = useImageFileInput({
     onFileChange: onThumbnailChange2,
-    accept: 'image/png,image/jpeg',
+    accept: 'image/png,image/jpeg,image/webp',
   })
 
   return (

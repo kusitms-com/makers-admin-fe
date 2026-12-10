@@ -1,3 +1,4 @@
+import { compressFormDataImages } from '@lib/image'
 import { apiRequest, apiRequestVoid } from '../client'
 import type {
   BlogReviewCreateRequest,
@@ -26,19 +27,19 @@ export function getBlogReviews(): Promise<BlogReviewListResponse> {
   return apiRequest({ method: 'GET', path: '/admin/blog-review' })
 }
 
-export function addBlogReview(request: BlogReviewCreateRequest): Promise<void> {
+export async function addBlogReview(request: BlogReviewCreateRequest): Promise<void> {
   return apiRequestVoid({
     method: 'POST',
     path: '/admin/blog-review',
-    body: buildBlogReviewFormData(request),
+    body: await compressFormDataImages(buildBlogReviewFormData(request)),
   })
 }
 
-export function updateBlogReview(request: BlogReviewUpdateRequest): Promise<void> {
+export async function updateBlogReview(request: BlogReviewUpdateRequest): Promise<void> {
   return apiRequestVoid({
     method: 'PUT',
     path: '/admin/blog-review',
-    body: buildBlogReviewFormData(request),
+    body: await compressFormDataImages(buildBlogReviewFormData(request)),
   })
 }
 
