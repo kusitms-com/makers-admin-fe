@@ -6,6 +6,12 @@ const PHOTO_QUALITY = 0.82
 // 벡터·애니메이션은 canvas로 그리면 깨지므로 그대로 둔다.
 const SKIP_TYPES = new Set(['image/svg+xml', 'image/gif'])
 
+// createImageBitmap은 첫 프레임만 읽으므로, VP8X 헤더에 애니메이션 플래그가 있는 webp는 그대로 둔다.
+async function isAnimatedWebp(file: File) {
+  const header = new Uint8Array(await file.slice(0, 21).arrayBuffer())
+  return String.fromCharCode(...header.subarray(12, 16)) === 'VP8X' && (header[20] & 0x02) !== 0
+}
+
 function canvasToWebp(canvas: HTMLCanvasElement, quality: number) {
   return new Promise<Blob | null>((resolve) => {
     canvas.toBlob(resolve, 'image/webp', quality)
@@ -18,6 +24,7 @@ export async function toWebpFile(file: File): Promise<File> {
 
   let bitmap: ImageBitmap | undefined
   try {
+    if (file.type === 'image/webp' && (await isAnimatedWebp(file))) return file
     // 변환하면 EXIF가 사라지므로 휴대폰 사진의 회전을 픽셀에 반영해 둔다.
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
     const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height))

@@ -90,6 +90,31 @@ describe('toWebpFile', () => {
     expect(toBlob).not.toHaveBeenCalled()
   })
 
+  it('애니메이션 webp는 크기와 관계없이 그대로 둔다', async () => {
+    mockImage({ width: 5120, height: 2880 })
+    const header = new Uint8Array(30)
+    header.set(new TextEncoder().encode('RIFF'), 0)
+    header.set(new TextEncoder().encode('WEBPVP8X'), 8)
+    header[20] = 0x02
+    const file = new File([header], 'anim.webp', { type: 'image/webp' })
+
+    await expect(toWebpFile(file)).resolves.toBe(file)
+    expect(createImageBitmap).not.toHaveBeenCalled()
+  })
+
+  it('정지 webp는 2560px을 넘으면 줄인다', async () => {
+    mockImage({ width: 5120, height: 2880 })
+    const { drawImage } = mockCanvas({ size: 300 })
+    const header = new Uint8Array(1000)
+    header.set(new TextEncoder().encode('RIFF'), 0)
+    header.set(new TextEncoder().encode('WEBPVP8X'), 8)
+
+    const result = await toWebpFile(new File([header], 'big.webp', { type: 'image/webp' }))
+
+    expect(drawImage).toHaveBeenCalledWith(expect.anything(), 0, 0, 2560, 1440)
+    expect(result.size).toBe(300)
+  })
+
   it('이미지를 읽지 못하면 원본을 돌려준다', async () => {
     vi.stubGlobal('createImageBitmap', vi.fn().mockRejectedValue(new Error('decode failed')))
     const file = makeFile('broken.jpg', 'image/jpeg')
@@ -148,5 +173,33 @@ describe('compressFormDataImages', () => {
     ])
     expect(result.getAll('planner')).toEqual(['김기획', '이기획'])
     expect((result.get('activities[0].imageFile1') as File).name).toBe('a.webp')
+  })
+
+  it('한 장의 인코딩과 해제가 끝난 뒤 다음 장을 디코딩한다', async () => {
+    const log: string[] = []
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(() => {
+        log.push('decode')
+        return Promise.resolve({ width: 800, height: 600, close: () => log.push('close') })
+      }),
+    )
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D)
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => {
+      log.push('encode')
+      // 실제 인코딩처럼 나중에 끝나게 해야 병렬 처리를 잡아낼 수 있다.
+      setTimeout(() => {
+        callback(new Blob([new Uint8Array(300)], { type: 'image/webp' }))
+      }, 0)
+    })
+    const formData = new FormData()
+    formData.append('first', makeFile('a.jpg', 'image/jpeg'))
+    formData.append('second', makeFile('b.jpg', 'image/jpeg'))
+
+    await compressFormDataImages(formData)
+
+    expect(log).toEqual(['decode', 'encode', 'close', 'decode', 'encode', 'close'])
   })
 })
