@@ -167,8 +167,14 @@ describe('RecruitEmailsPage', () => {
   })
 
   it('다시 들어와도 이전 체크가 남고, 명단에 없는 이메일은 체크하지 않는다', async () => {
-    // 이전 방문에서 체크한 ID. 9999는 그 사이 다른 기기에서 삭제됐다.
-    localStorage.setItem('recruit-email-selection', JSON.stringify([FIRST.id, 9999]))
+    const user = userEvent.setup()
+    const { unmount } = renderPage()
+    await user.click(await screen.findByRole('checkbox', { name: `${FIRST.email} 선택` }))
+    unmount()
+    // 그 사이 다른 기기에서 삭제된 이메일
+    const stored = JSON.parse(localStorage.getItem('recruit-email-selection') ?? '[]') as number[]
+    localStorage.setItem('recruit-email-selection', JSON.stringify([...stored, 9999]))
+
     renderPage()
     await screen.findByText(FIRST.email)
 
@@ -234,6 +240,29 @@ describe('RecruitEmailsPage', () => {
     expect(screen.queryByText(FIRST.email)).toBeNull()
     expect(screen.getByText('0명 선택')).toBeTruthy()
     expect(lastToast()).toMatchObject({ type: 'complete', message: '1명의 이메일을 삭제했어요' })
+  })
+
+  it('삭제 뒤 명단을 다시 받지 못해도 지운 이메일은 목록에서 빠진다', async () => {
+    const user = userEvent.setup()
+    deleteErrors.set(SECOND.id, new ApiError(500, 500, '서버 오류'))
+    renderPage()
+    await screen.findByText(FIRST.email)
+    vi.mocked(apiRequest).mockRejectedValue(new ApiError(500, 500, '서버 오류'))
+
+    await user.click(rowCheckbox(FIRST.email))
+    await user.click(rowCheckbox(SECOND.email))
+    const dialog = await openDeleteDialog(user)
+    await user.click(within(dialog).getByRole('button', { name: '삭제' }))
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+    await waitFor(() => {
+      expect(apiRequest).toHaveBeenCalledTimes(2)
+    })
+    expect(screen.queryByText(FIRST.email)).toBeNull()
+    expect(screen.getByText(SECOND.email)).toBeTruthy()
+    expect(screen.getByText('총 2명')).toBeTruthy()
   })
 
   it('이미 다른 곳에서 지워진 이메일(404)은 삭제된 것으로 본다', async () => {
