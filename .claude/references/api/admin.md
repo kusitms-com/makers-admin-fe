@@ -26,6 +26,7 @@ Swagger 출처: `.env`의 `VITE_API_BASE_URL` + `/swagger-ui/index.html#`
 | 학회원 후기 | `.claude/references/api/admin-reviews.md` |
 | 블로그 후기 | `.claude/references/api/admin-blog-reviews.md` |
 | 학회 소개 | `.claude/references/api/admin-introductions.md` |
+| 모집 알림 이메일 | `.claude/references/api/admin-emails.md` |
 
 ## 권장 클라이언트 구조
 

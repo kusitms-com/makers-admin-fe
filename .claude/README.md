@@ -83,6 +83,7 @@ Claude Code 환경에서는 `.claude/settings.json`이 아래 hook을 사용합�
 | 어드민 학회원 후기 | `.claude/references/api/admin-reviews.md` | review, member review |
 | 어드민 블로그 후기 | `.claude/references/api/admin-blog-reviews.md` | blog review, blog |
 | 어드민 학회 소개 | `.claude/references/api/admin-introductions.md` | introduction, intro, banner |
+| 어드민 모집 알림 이메일 | `.claude/references/api/admin-emails.md` | recruit email, 모집 알림 |
 
 ## Domain Reference
 
