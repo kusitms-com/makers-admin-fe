@@ -21,7 +21,11 @@ export function useRecruitEmailSelection(ids: readonly number[]) {
   function save(next: ReadonlySet<number>) {
     const nextIds = [...next]
     setStoredIds(nextIds)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(nextIds))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextIds))
+    } catch {
+      // 저장이 막혀도(용량 초과·시크릿 모드 등) 화면의 선택은 유지한다. 새로고침하면 체크만 사라진다.
+    }
   }
 
   function toggle(id: number) {

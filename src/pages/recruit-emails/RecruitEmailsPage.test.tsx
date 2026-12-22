@@ -168,4 +168,24 @@ describe('RecruitEmailsPage', () => {
     expect(screen.getByText('0명 선택')).toBeTruthy()
     expect(lastToast()).toMatchObject({ type: 'complete', message: '2명의 이메일을 삭제했어요' })
   })
+
+  it('브라우저 저장이 막혀도 선택과 삭제는 그대로 동작한다', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('QuotaExceededError')
+    })
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.click(rowCheckbox(FIRST.email))
+    expect(screen.getByText('1명 선택')).toBeTruthy()
+
+    await user.click(screen.getByRole('button', { name: '삭제' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: '삭제' }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByText(FIRST.email)).toBeNull()
+    expect(screen.getByText('0명 선택')).toBeTruthy()
+    expect(lastToast()).toMatchObject({ type: 'complete', message: '1명의 이메일을 삭제했어요' })
+  })
 })
