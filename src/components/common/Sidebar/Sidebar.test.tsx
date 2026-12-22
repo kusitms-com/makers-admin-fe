@@ -25,6 +25,20 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: '멘토링 관리' })).toBeTruthy()
   })
 
+  it('모집 알림 관리 메뉴는 OWNER에게만 보인다', () => {
+    const { rerender } = renderSidebar()
+    expect(screen.queryByRole('link', { name: '모집 알림 관리' })).toBeNull()
+
+    rerender(
+      <MemoryRouter initialEntries={['/meetup']}>
+        <Sidebar isOwner />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: '모집 알림 관리' }).getAttribute('href')).toBe(
+      '/recruit-email',
+    )
+  })
+
   it('현재 URL과 일치하는 메뉴에만 aria-current="page"가 붙는다', () => {
     renderSidebar(undefined, ['/review'])
 

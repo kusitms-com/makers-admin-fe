@@ -8,8 +8,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      {/* 표 하단 페이지네이션과 겹치지 않게 오른쪽 위, 헤더(84px) 아래에 띄운다. */}
-      <div className="fixed top-[100px] right-6 z-50 flex flex-col items-end gap-3">
+      {/* Figma 기준 화면 하단 중앙. 사이드바를 뺀 본문 영역의 가운데에 맞춘다. */}
+      <div className="fixed bottom-[18px] left-[calc(50%+var(--spacing-sidebar)/2)] z-50 flex -translate-x-1/2 flex-col items-center gap-3">
         {toasts.map((item) => (
           <Toast
             key={item.id}

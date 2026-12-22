@@ -81,6 +81,7 @@ export function RootLayout() {
       <Sidebar
         className="fixed inset-y-0 left-0"
         onLogout={handleLogout}
+        isOwner={isOwner}
         currentCardinal={currentCardinal}
         onCardinalChange={
           isOwner

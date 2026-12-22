@@ -6,6 +6,7 @@ import {
   DashboardIcon,
   IntroductionIcon,
   LogoutIcon,
+  MailIcon,
   MeetupIcon,
   MentoringIcon,
   ReviewIcon,
@@ -18,6 +19,8 @@ interface SidebarNavConfig {
   path: string
   label: string
   icon: ComponentType<SVGProps<SVGSVGElement>>
+  // 회장단(OWNER)에게만 보여 주는 메뉴
+  ownerOnly?: boolean
 }
 
 // 실제 라우트 등록(src/routes) 전 잠정 경로. 라우팅 설계가 확정되면 함께 갱신한다.
@@ -29,6 +32,7 @@ const NAV_ITEMS: SidebarNavConfig[] = [
   { path: '/blog-review', label: '블로그 후기', icon: BlogIcon },
   { path: '/members', label: '회원 관리', icon: MentoringIcon },
   { path: '/mentoring', label: '멘토링 관리', icon: DashboardIcon },
+  { path: '/recruit-email', label: '모집 알림 관리', icon: MailIcon, ownerOnly: true },
 ]
 
 interface SidebarNavLinkProps {
@@ -62,6 +66,7 @@ interface SidebarProps {
   currentCardinal?: number
   // OWNER에게만 넘긴다. 있으면 이전·다음 기수로 바꿀 수 있고, 없으면 현재 기수만 보여 준다.
   onCardinalChange?: (cardinal: number) => void
+  isOwner?: boolean
   className?: string
 }
 
@@ -76,7 +81,13 @@ function toCardinalOptions(currentCardinal: number, editable: boolean): SelectFi
   return cardinals.map((cardinal) => ({ value: String(cardinal), label: `${String(cardinal)}기` }))
 }
 
-export function Sidebar({ onLogout, currentCardinal, onCardinalChange, className }: SidebarProps) {
+export function Sidebar({
+  onLogout,
+  currentCardinal,
+  onCardinalChange,
+  isOwner = false,
+  className,
+}: SidebarProps) {
   return (
     <aside
       className={cn(
@@ -92,7 +103,7 @@ export function Sidebar({ onLogout, currentCardinal, onCardinalChange, className
           <div className="px-3 pt-3.5 pb-[7px] text-left">
             <span className="text-label-14sb text-label-assitive">MENU</span>
           </div>
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.filter((item) => isOwner || !item.ownerOnly).map((item) => (
             <SidebarNavLink key={item.path} path={item.path} icon={item.icon} label={item.label} />
           ))}
         </div>

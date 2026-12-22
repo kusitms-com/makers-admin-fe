@@ -7,8 +7,10 @@ interface AlertModalProps {
   open: boolean
   title: string
   description?: string
-  // 넘기지 않으면 Esc로도 닫히지 않는다. 바깥 클릭으로는 항상 닫히지 않는다.
+  // 넘기지 않으면 Esc로도 닫히지 않는다.
   onOpenChange?: (open: boolean) => void
+  // true면 바깥(Dim) 클릭으로도 닫는다. 기본은 닫히지 않는다.
+  dismissOnBackdrop?: boolean
   // 하단 버튼 영역
   children: ReactNode
   className?: string
@@ -19,11 +21,16 @@ export function AlertModal({
   title,
   description,
   onOpenChange,
+  dismissOnBackdrop = false,
   children,
   className,
 }: AlertModalProps) {
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange} disablePointerDismissal>
+    <Dialog.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      disablePointerDismissal={!dismissOnBackdrop}
+    >
       <Dialog.Portal>
         <Dialog.Backdrop className="bg-fill-transparent-black fixed inset-0 z-40 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
         {/* Figma 주석: 왼쪽 사이드바 때문에 시각 보정으로 중앙에서 오른쪽 40px, 위로 20px 이동 */}
