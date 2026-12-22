@@ -14,6 +14,7 @@ export default [
       route('mentoring', 'routes/(main)/mentoring.tsx'),
       route('members', 'routes/(main)/members.tsx'),
       route('members/approval', 'routes/(main)/memberApprovals.tsx'),
+      route('recruit-email', 'routes/(main)/recruitEmail.tsx'),
       route('*', 'routes/(main)/notFound.tsx'),
     ]),
   ]),
