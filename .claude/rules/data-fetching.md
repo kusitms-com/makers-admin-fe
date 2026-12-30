@@ -1,3 +1,8 @@
+---
+paths:
+  - 'src/{api,hooks,pages,providers,routes}/**/*.{ts,tsx}'
+---
+
 # 데이터 패칭 규칙
 
 ## 서버 상태
