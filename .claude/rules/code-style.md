@@ -1,3 +1,8 @@
+---
+paths:
+  - 'src/**/*.{ts,tsx,css}'
+---
+
 # 코드 스타일 규칙
 
 ## TypeScript

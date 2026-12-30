@@ -6,7 +6,7 @@
 
 1. `CLAUDE.md` 또는 `AGENTS.md`에서 프로젝트 개요를 읽습니다.
 2. 이 README를 읽습니다.
-3. 코드 변경 작업에서는 Tier 1 규칙을 로드합니다.
+3. Tier 1 규칙을 확인합니다. Claude Code는 시작할 때 자동으로 로드합니다.
 4. Tier 2 규칙과 admin API/domain reference는 작업에 필요한 경우에만 로드합니다.
 
 ## Tier 1: 기본 로드
@@ -18,9 +18,13 @@
 | `.claude/rules/workflow.md` | 기본 inspect-edit-verify 작업 흐름 |
 | `.claude/rules/verification.md` | 검증 명령 선택 기준 |
 
-Tier 1은 코드 변경, 리뷰, 리팩터링처럼 실제 작업이 시작될 때만 로드합니다. 단순 질문이나 설명 요청에서는 `CLAUDE.md`와 이 README만으로 답합니다.
+Claude Code는 `paths`가 없는 `.claude/rules/*.md`를 시작할 때 모두 로드하므로, 모든 작업에 필요한 규칙만 `paths` 없이 둡니다. 자동 로드가 없는 Codex는 코드 변경, 리뷰, 리팩터링을 시작할 때 Tier 1을 직접 읽습니다.
 
 ## Tier 2: 필요 시 로드
+
+- `.claude/rules/`의 Tier 2 규칙은 frontmatter의 `paths`에 맞는 파일을 읽거나 수정할 때 Claude Code가 자동으로 로드합니다.
+- 새 파일을 만들거나 구조를 계획할 때, 또는 Codex에서 작업할 때는 아래 표를 보고 먼저 직접 읽습니다.
+- 규칙을 추가할 때 특정 파일에만 필요하면 `paths`를 넣고, 연결할 파일이 없으면 `.claude/references/`에 둡니다.
 
 | 작업 | 로드할 문서 |
 | --- | --- |
@@ -32,7 +36,7 @@ Tier 1은 코드 변경, 리뷰, 리팩터링처럼 실제 작업이 시작될 �
 | SVG 아이콘 또는 barrel index 생성물 작업 | `.claude/rules/generated-workflows.md` |
 | 어드민 API 연동 추가 | `.claude/references/api/admin.md`와 관련 admin API/domain 문서 |
 | 폼 또는 검증 로직 추가 | `.claude/rules/data-fetching.md`와 관련 domain 문서 |
-| PR/커밋 문구 작성 | `.claude/rules/workflow.md`, `.claude/rules/commit-convention.md` |
+| PR/커밋 문구 작성 | `.claude/rules/workflow.md`, `.claude/references/commit-convention.md` |
 | 구조, 라이브러리, 규칙 변경 결정 | `.claude/decisions/README.md` |
 
 ## Skills

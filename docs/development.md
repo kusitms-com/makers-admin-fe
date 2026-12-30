@@ -60,7 +60,7 @@ pnpm gen:index
 
 ## 커밋
 
-커밋 메시지는 `/commit-kr` agent skill로 작성하거나, `husky` + `commitlint`의 `commit-msg` 훅으로 자동 검사됩니다. type 종류와 subject 작성 기준은 `.claude/rules/commit-convention.md` 참고.
+커밋 메시지는 `/commit-kr` agent skill로 작성하거나, `husky` + `commitlint`의 `commit-msg` 훅으로 자동 검사됩니다. type 종류와 subject 작성 기준은 `.claude/references/commit-convention.md` 참고.
 
 ## 환경변수
 

@@ -1,3 +1,8 @@
+---
+paths:
+  - 'src/{components,layout,pages}/**/*.tsx'
+---
+
 # 컴포넌트 가이드
 
 ## 우선순위
